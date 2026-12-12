@@ -10,8 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Ekstrak project.zip (jika ada)
-        run: if [ -f project.zip ]; then unzip -oq project.zip; fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,6 +19,13 @@ jobs:
           channel: stable
       - name: Buat folder android
         run: flutter create --platforms=android --org com.mrvapor --project-name mr_vapor_pos .
+      - name: Pasang kode MR VAPOR dari project.zip
+        run: |
+          Z=$(find . -maxdepth 1 -iname 'project.zip' | head -1)
+          if [ -z "$Z" ]; then echo "GAGAL: project.zip tidak ada di root repo"; exit 1; fi
+          unzip -oq "$Z"
+          rm -rf test
+          grep -q "MR VAPOR" lib/main.dart || (echo "GAGAL: kode MR VAPOR tidak terpasang"; exit 1)
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
